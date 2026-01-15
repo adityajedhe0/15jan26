@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NextStep Advisor — Aurora Glass UI</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+:root {
+  --glass-white: rgba(255, 255, 255, 0.3);
+  --glass-white-solid: rgba(255, 255, 255, 0.6);
+  --border-glass: rgba(255, 255, 255, 0.25);
+  --shadow-glass: rgba(0, 0, 0, 0.1);
+  --text-dark: #1a1a1a;
+  --text-dark-secondary: #4a5568;
+  --accent-purple: #9b5de5;
+  --accent-blue: #00bbf9;
+  --accent-mint: #00f5d4;
+  --accent-pink: #f15bb5;
+  --success-green: #38A169;
+  --error-red: #E53E3E;
+  --radius: 18px;
+  --blur: 16px;
+
+  /* Chart colors */
+  --primary-purple-chart: #9b5de5;
+  --text-color-primary-chart: #1a1a1a;
+  --border-color-chart: rgba(0,0,0,0.1);
+}
+
+body[data-theme='dark'] {
+  --glass-white: rgba(26, 32, 44, 0.4);
+  --glass-white-solid: rgba(26, 32, 44, 0.7);
+  --border-glass: rgba(255, 255, 255, 0.1);
+  --shadow-glass: rgba(0, 0, 0, 0.2);
+  --text-dark: #f7fafc;
+  --text-dark-secondary: #a0aec0;
+  --accent-purple: #a78bfa;
+  --accent-blue: #38bdf8;
+  --accent-mint: #2dd4bf;
+  --accent-pink: #f472b6;
+  --success-green: #68D391;
+  --error-red: #FC8181;
+  
+  /* Chart colors */
+  --primary-purple-chart: #a78bfa;
+  --text-color-primary-chart: #f7fafc;
+  --border-color-chart: rgba(255,255,255,0.2);
+}
+
+
+/* --- Base Styles --- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-dark);
+  background: linear-gradient(120deg, #f8f9ff, #eef2f9);
+  transition: background 0.3s ease;
+  overflow-x: hidden;
+}
+body[data-theme='dark'] {
+  background: linear-gradient(120deg, #1a202c, #2d3748);
+}
+
+/* Floating Header */
+.glass-header {
+  position: fixed; top: 0; left: 0; width: 100%;
+  padding: 1rem 2rem;
+  backdrop-filter: blur(var(--blur));
+  background: var(--glass-white);
+  border-bottom: 1px solid var(--border-glass);
+  box-shadow: 0 4px 30px var(--shadow-glass);
+  display: flex; justify-content: space-between; align-items: center;
+  z-index: 1000;
+  transition: background 0.3s ease;
+}
+.logo-container {
+  display: flex; align-items: center; gap: 0.75rem;
+  color: var(--accent-purple);
+}
+.logo-container i { font-size: 1.8rem; color: var(--accent-purple); }
+#header-actions { display: flex; align-items: center; gap: 1rem; }
+#user-auth-container { display: flex; align-items: center; gap: 0.75rem; }
+.auth-btn {
+  padding: 0.5rem 1rem; font-weight: 500; border-radius: var(--radius); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+.auth-btn.primary { background: var(--accent-purple); color: white; }
+.auth-btn.primary:hover { background: var(--accent-blue); }
+.auth-btn.secondary { background: var(--glass-white-solid); border-color: var(--border-glass); color: var(--text-dark);}
+.auth-btn.secondary:hover { background: rgba(255,255,255,0.8); }
+body[data-theme='dark'] .auth-btn.secondary:hover { background: rgba(255,255,255,0.2); }
+#user-email-display { font-weight: 500; color: var(--text-dark-secondary); }
+
+/* --- Hero Section --- */
+.hero-section {
+  min-height: 80vh; display: flex; align-items: center; justify-content: center; text-align: center;
+  color: #fff;
+  background: linear-gradient(270deg, var(--accent-purple), var(--accent-blue), var(--accent-mint), var(--accent-pink));
+  background-size: 600% 600%;
+  animation: auroraShift 8s ease infinite;
+  padding-top: 80px; /* Adjust based on header height */
+}
+@keyframes auroraShift {
+  0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; }
+}
+.hero-content h2 { font-size: 2.8rem; font-weight: 700; margin-bottom: 0.8rem; }
+.hero-content p { font-size: 1.2rem; opacity: 0.9; max-width: 600px; margin: 0 auto 2rem; }
+.hero-buttons { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+.hero-btn { padding: 0.9rem 2rem; border: none; border-radius: var(--radius); font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 1rem; }
+.hero-btn.primary { background: rgba(255, 255, 255, 0.9); color: var(--accent-purple); box-shadow: 0 0 15px rgba(255, 255, 255, 0.3); }
+.hero-btn.primary:hover { transform: translateY(-3px); box-shadow: 0 0 25px var(--accent-blue); }
+.hero-btn.secondary { background: transparent; border: 2px solid #fff; color: #fff; }
+.hero-btn.secondary:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-3px); }
+
+/* --- App Layout --- */
+.app-layout {
+  display: flex;
+  padding-top: 80px; /* Space for fixed header */
+}
+/* Sidebar */
+.sidebar-glass {
+  width: 250px;
+  height: calc(100vh - 80px); /* Adjust for header */
+  backdrop-filter: blur(var(--blur));
+  background: var(--glass-white);
+  border-right: 1px solid var(--border-glass);
+  box-shadow: 4px 0 20px var(--shadow-glass);
+  padding: 2rem 1rem;
+  position: sticky;
+  top: 80px; /* Stick below the header */
+  transition: background 0.3s ease;
+}
+.tabs { display: flex; flex-direction: column; gap: 0.8rem; }
+.tab-link {
+  padding: 0.8rem 1.2rem; border: none; background: rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius); text-align: left; font-weight: 500;
+  color: var(--text-dark); cursor: pointer; transition: all 0.3s ease;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+body[data-theme='dark'] .tab-link { background: rgba(255, 255, 255, 0.05); }
+.tab-link:hover {
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 15px rgba(155, 93, 229, 0.3);
+  transform: translateX(4px);
+}
+body[data-theme='dark'] .tab-link:hover { background: rgba(255, 255, 255, 0.1); }
+.tab-link.active {
+  background: linear-gradient(90deg, var(--accent-purple), var(--accent-blue));
+  color: white;
+  box-shadow: 0 0 20px rgba(155, 93, 229, 0.4);
+}
+
+/* Main Glass Panel */
+.main-glass {
+  flex-grow: 1;
+  backdrop-filter: blur(var(--blur));
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius);
+  margin: 1.5rem;
+  padding: 2.5rem;
+  box-shadow: 0 8px 40px var(--shadow-glass);
+  animation: fadeIn 0.6s ease;
+  height: calc(100vh - 80px - 3rem);
+  overflow-y: auto;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeSlideIn { 0% {opacity:0; transform:translateY(20px);} 100% {opacity:1; transform:translateY(0);} }
+
+/* Tab Content */
+.tab-content { display: none; animation: fadeSlideIn 0.6s ease; }
+.tab-content.active { display: block; }
+.tab-content h2 { margin-bottom: 1.5rem; color: var(--accent-purple); }
+
+/* Form Elements */
+.input-group { margin-bottom: 1.5rem; }
+.input-group label { display: block; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-dark-secondary); }
+input[type="text"], input[type="password"], input[type="email"], textarea, select {
+  width: 100%; padding: 0.9rem 1.2rem; font-size: 1rem; font-family: 'Poppins', sans-serif;
+  border: 1px solid var(--border-glass); border-radius: 12px;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(4px); color: var(--text-dark);
+  transition: all 0.2s;
+}
+body[data-theme='dark'] input, body[data-theme='dark'] textarea, body[data-theme='dark'] select { background: rgba(255, 255, 255, 0.05); }
+input:focus, textarea:focus, select:focus {
+  outline: none; border-color: var(--accent-purple);
+  box-shadow: 0 0 0 3px rgba(155, 93, 229, 0.4);
+}
+textarea { resize: vertical; min-height: 120px; }
+button {
+  font-family: inherit; font-size: 1rem; font-weight: 600; padding: 0.8rem 1.8rem;
+  border-radius: 12px; border: none; cursor: pointer; transition: all 0.2s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  background: linear-gradient(90deg, var(--accent-purple), var(--accent-blue));
+  color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(155, 93, 229, 0.4); }
+button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* Feature Cards */
+.card-grid, .dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.feature-card, .dashboard-card {
+  background: var(--glass-white-solid); border: 1px solid var(--border-glass);
+  border-radius: var(--radius); padding: 1.5rem; text-align: center;
+  transition: all 0.3s ease; box-shadow: 0 4px 25px var(--shadow-glass);
+  backdrop-filter: blur(12px); cursor: pointer;
+}
+.feature-card i, .dashboard-card i { font-size: 2rem; color: var(--accent-purple); margin-bottom: 1rem; }
+.feature-card:hover, .dashboard-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 8px 35px rgba(155, 93, 229, 0.3); }
+
+/* --- Modals --- */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px);
+  display: none; justify-content: center; align-items: center;
+  z-index: 2000; animation: fadeIn 0.3s ease;
+}
+.auth-modal-content {
+  background: var(--glass-white-solid); border: 1px solid var(--border-glass);
+  padding: 2.5rem; border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2); width: 90%; max-width: 450px;
+  position: relative; animation: slideIn 0.4s ease-out;
+}
+@keyframes slideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.close-modal-btn {
+  position: absolute; top: 10px; right: 15px; background: none; border: none;
+  font-size: 2rem; color: var(--text-dark-secondary); cursor: pointer;
+  line-height: 1; padding: 0.5rem;
+}
+.close-modal-btn:hover { color: var(--accent-purple); }
+.auth-modal-content h2 { text-align: center; margin-bottom: 2rem; color: var(--accent-purple); }
+.form-switcher { text-align: center; margin-top: 1.5rem; color: var(--text-dark-secondary); }
+.form-switcher a { color: var(--accent-purple); text-decoration: none; font-weight: 500; }
+.form-switcher a:hover { text-decoration: underline; }
+
+/* Scrollbar Styling */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--accent-purple); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
+
+/* --- Component Specific Styles --- */
+/* Resume Analyzer */
+.file-upload-label { display: inline-block; padding: 0.8rem 1.5rem; background: var(--glass-white-solid); color: var(--text-dark); border-radius: 12px; cursor: pointer; border: 1px solid var(--border-glass); }
+input[type="file"] { display: none; }
+.file-name-display { display: block; margin-top: 0.75rem; font-style: italic; color: var(--text-dark-secondary); }
+.score-visualization { display: flex; justify-content: center; align-items: center; margin: 1.5rem 0; }
+.score-ring { --progress: 0; --progress-color: var(--accent-purple); --size: 160px; width: var(--size); height: var(--size); border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--progress-color) calc(var(--progress) * 1%), rgba(255,255,255,0.1) 0); position: relative; }
+.score-ring::before { content: ""; position: absolute; width: calc(var(--size) * 0.8); height: calc(var(--size) * 0.8); background: var(--glass-white-solid); border-radius: 50%; backdrop-filter: blur(10px); }
+.score-value { position: relative; font-size: 2.5rem; font-weight: 700; color: var(--text-dark); }
+.skills-cloud { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.skill-tag { background: var(--accent-purple); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+.skill-tag:hover { background: var(--accent-blue); transform: scale(1.05); }
+
+/* Chat Coach & Interview */
+#coach-chat-container, #interview-chat-container {
+  height: 60vh; max-height: 500px; overflow-y: auto;
+  border: 1px solid var(--border-glass); border-radius: var(--radius);
+  padding: 1rem; display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem;
+  background: rgba(255,255,255,0.1);
+}
+.chat-message { max-width: 80%; padding: 0.75rem 1.25rem; border-radius: 18px; line-height: 1.5; }
+.ai-message { background: var(--glass-white-solid); align-self: flex-start; border-bottom-left-radius: 4px; }
+.user-message { background: var(--accent-purple); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+#coach-chat-form, #interview-chat-form { display: flex; gap: 0.5rem; }
+#coach-chat-form input, #interview-chat-form textarea { flex-grow: 1; }
+
+/* Roadmap */
+.roadmap-container { padding: 1rem; }
+.roadmap-title { text-align: center; font-size: 1.8rem; margin-bottom: 2.5rem; color: var(--accent-purple); }
+.roadmap-timeline { position: relative; max-width: 800px; margin: 0 auto; padding-left: 30px; }
+.roadmap-timeline::before { content: ''; position: absolute; top: 0; bottom: 0; left: 8px; width: 4px; background: var(--border-glass); border-radius: 2px; }
+.milestone-node { position: relative; margin-bottom: 2rem; }
+.milestone-node::after { content: ''; position: absolute; top: 1.2rem; left: -29px; width: 16px; height: 16px; border-radius: 50%; background: var(--glass-white-solid); border: 4px solid var(--accent-purple); z-index: 1; transform: translateY(-50%); }
+.milestone-details { background: var(--glass-white-solid); border-radius: var(--radius); box-shadow: 0 2px 8px var(--shadow-glass); position: relative; overflow: hidden; }
+.milestone-summary { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; cursor: pointer; list-style: none; }
+.milestone-summary:hover { background: rgba(255,255,255,0.2); }
+.milestone-summary::-webkit-details-marker { display: none; }
+.milestone-icon { font-size: 1.5rem; color: var(--accent-purple); width: 30px; text-align: center; }
+.milestone-subtopic { padding: 0.25rem 0; display: flex; align-items: center; cursor: pointer; }
+.milestone-subtopic.completed { opacity: 0.6; text-decoration: line-through; }
+.milestone-subtopic a { color: var(--text-dark); text-decoration: none; }
+.milestone-subtopic a:hover { color: var(--accent-purple); }
+
+/* General utilities */
+.error { color: var(--error-red); font-weight: 500; }
+.loader-container { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem; color: var(--text-dark-secondary); }
+.loader { border: 4px solid var(--border-glass); border-top: 4px solid var(--accent-purple); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.hidden { display: none; }
+
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.28.0"
+  }
+}
+</script>
+<script type="module" src="index.tsx"></script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Floating Glass Header -->
+    <header class="glass-header">
+      <div class="logo-container">
+        <i class="fas fa-rocket"></i>
+        <h1>NextStep Advisor</h1>
+      </div>
+      <div id="header-actions">
+        <div id="user-auth-container">
+          <!-- Auth buttons will be rendered by JS -->
+        </div>
+        <!-- Theme switcher can be added here if desired -->
+      </div>
+    </header>
+
+    <!-- Hero Section with Animated Gradient (Landing Page) -->
+    <section class="hero-section" id="landing-page">
+      <div class="hero-content">
+        <h2>Your Bright Path to Career Success</h2>
+        <p>AI-powered insights and roadmaps to elevate your career potential.</p>
+        <div class="hero-buttons">
+          <button id="start-app-button" class="hero-btn primary"><i class="fas fa-arrow-right"></i> Get Started</button>
+          <button id="learn-more-button" class="hero-btn secondary"><i class="fas fa-info-circle"></i> Learn More</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Glass Sidebar + Main Content (Main App) -->
+    <div class="app-layout hidden" id="main-app">
+      <aside class="sidebar-glass">
+        <nav class="tabs">
+          <button class="tab-link active" data-tab="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
+          <button class="tab-link" data-tab="analyzer"><i class="fas fa-file-alt"></i> Resume Analyzer</button>
+          <button class="tab-link" data-tab="coach"><i class="fas fa-comments"></i> AI Career Coach</button>
+          <button class="tab-link" data-tab="assessment"><i class="fas fa-tasks"></i> Career Assessment</button>
+          <button class="tab-link" data-tab="jobSearch"><i class="fas fa-briefcase"></i> Job Search</button>
+          <button class="tab-link" data-tab="roadmap"><i class="fas fa-route"></i> Career Roadmap</button>
+          <button class="tab-link" data-tab="interview"><i class="fas fa-microphone-alt"></i> Mock Interview</button>
+          <button class="tab-link" data-tab="settings"><i class="fas fa-cog"></i> Account Settings</button>
+        </nav>
+      </aside>
+
+      <main class="main-glass">
+        <!-- Dashboard -->
+        <div id="dashboard" class="tab-content active">
+          <!-- Content rendered by JS -->
+        </div>
+        <!-- Resume Analyzer -->
+        <div id="analyzer" class="tab-content">
+          <h2>Resume Analyzer</h2>
+          <div class="input-grid">
+            <div class="input-group">
+                <label for="resume-upload"><i class="fas fa-file-pdf"></i> Upload Your Resume (PDF)</label>
+                <label for="resume-upload" class="file-upload-label">Choose File</label>
+                <input type="file" id="resume-upload" accept=".pdf">
+                <span id="file-name" class="file-name-display">No file chosen</span>
+            </div>
+            <div class="input-group">
+                <label for="job-description-input"><i class="fas fa-clipboard-list"></i> Paste Target Job Description</label>
+                <textarea id="job-description-input" placeholder="Paste the full job description here..."></textarea>
+            </div>
+          </div>
+          <div class="input-group roadmap-difficulty-container">
+            <label for="roadmap-difficulty">Select Roadmap Difficulty</label>
+            <select id="roadmap-difficulty">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate" selected>Intermediate</option>
+                <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+          <button id="analyze-button"><i class="fas fa-search"></i> Analyze Now</button>
+          <div id="analyzer-loader" class="loader-container hidden"></div>
+          <div id="analyzer-output" class="output-container"></div>
+          <div id="analyzer-actions" class="output-actions hidden">
+              <button id="save-data-button"><i class="fas fa-save"></i> Save Extracted Data</button>
+          </div>
+        </div>
+        <!-- AI Career Coach -->
+        <div id="coach" class="tab-content">
+          <h2>AI Career Coach</h2>
+          <div id="coach-chat-container"></div>
+          <div id="coach-loader" class="loader-container hidden">
+            <div class="loader"></div>
+          </div>
+          <form id="coach-chat-form">
+            <input type="text" id="coach-chat-input" placeholder="Ask your coach anything..." autocomplete="off">
+            <button type="submit" id="coach-send-button"><i class="fas fa-paper-plane"></i></button>
+          </form>
+        </div>
+        <!-- Career Assessment -->
+        <div id="assessment" class="tab-content">
+           <h2>Career Assessment</h2>
+           <form id="assessment-form">
+                <div class="input-group">
+                  <label for="q-interest">Which activity sounds most appealing?</label>
+                  <select id="q-interest">
+                    <option value="solving-puzzles">Solving complex puzzles</option>
+                    <option value="creating-visuals">Creating beautiful visuals</option>
+                    <option value="organizing-data">Organizing data and systems</option>
+                    <option value="building-things">Building tangible products</option>
+                    <option value="helping-people">Helping and guiding people</option>
+                  </select>
+                </div>
+                <div class="input-group">
+                  <label for="q-skill">What is your strongest skill?</label>
+                  <select id="q-skill">
+                      <option value="analytical-thinking">Analytical Thinking</option>
+                      <option value="communication">Communication</option>
+                      <option value="creativity">Creativity</option>
+                      <option value="technical-proficiency">Technical Proficiency</option>
+                      <option value="leadership">Leadership</option>
+                  </select>
+                </div>
+                <div class="input-group">
+                  <label for="q-environment">What's your ideal work environment?</label>
+                  <select id="q-environment">
+                    <option value="collaborative">Collaborative team</option>
+                    <option value="independent">Working independently</option>
+                    <option value="fast-paced">Fast-paced and dynamic</option>
+                    <option value="structured">Structured and predictable</option>
+                    <option value="remote">Fully remote and flexible</option>
+                  </select>
+                </div>
+                <div class="input-group">
+                  <label for="q-value">What do you value most in a career?</label>
+                  <select id="q-value">
+                      <option value="work-life-balance">Work-life balance</option>
+                      <option value="high-salary">High salary potential</option>
+                      <option value="job-security">Job security</option>
+                      <option value="making-impact">Making a positive impact</option>
+                      <option value="continuous-learning">Continuous learning</option>
+                  </select>
+                </div>
+            </form>
+            <button id="get-assessment-button">Get My Recommendations</button>
+            <div id="assessment-loader" class="loader-container hidden"></div>
+            <div id="assessment-output" class="output-container"></div>
+        </div>
+        <!-- Job Search -->
+        <div id="jobSearch" class="tab-content">
+          <h2>Job Search</h2>
+          <form class="job-search-form">
+            <div class="input-group main-inputs">
+                <label for="keywords-input">Keywords (e.g., "React Developer")</label>
+                <input type="text" id="keywords-input">
+            </div>
+            <div class="input-group main-inputs">
+                <label for="location-input">Location</label>
+                <input type="text" id="location-input" placeholder="e.g., San Francisco, CA or Remote">
+            </div>
+          </form>
+          <button id="job-search-button"><i class="fas fa-search"></i> Find Jobs</button>
+          <div id="job-search-loader" class="loader-container hidden"></div>
+          <div id="job-search-output" class="output-container"></div>
+        </div>
+        <!-- Career Roadmap -->
+        <div id="roadmap" class="tab-content">
+          <h2>Career Roadmap Generator</h2>
+          <div class="roadmap-generator-form">
+            <div class="input-group">
+                <label for="career-goal-input">What is your target career goal?</label>
+                <input type="text" id="career-goal-input" placeholder="e.g., Senior Frontend Developer">
+            </div>
+            <div id="roadmap-personalization-container" class="hidden">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="personalize-roadmap-checkbox" checked>
+                    Personalize based on my saved resume data
+                </label>
+            </div>
+            <button id="generate-roadmap-button"><i class="fas fa-cogs"></i> Generate Roadmap</button>
+          </div>
+          <div id="roadmap-loader" class="loader-container hidden"></div>
+          <div id="roadmap-output" class="output-container"></div>
+          <div id="roadmap-actions" class="output-actions hidden">
+              <button id="export-roadmap-button"><i class="fas fa-camera-retro"></i> Export as Image</button>
+          </div>
+        </div>
+         <!-- Mock Interview -->
+        <div id="interview" class="tab-content">
+          <h2>Mock Interview</h2>
+          <div id="interview-setup">
+              <h3>Prepare for your interview</h3>
+              <p>Enter the details for the role you want to practice for. The AI will act as your interviewer.</p>
+              <div class="input-group">
+                  <label for="interview-job-title">Job Title</label>
+                  <input type="text" id="interview-job-title" placeholder="e.g., Product Manager">
+              </div>
+              <div class="input-group">
+                  <label for="interview-job-description">Job Description</label>
+                  <textarea id="interview-job-description" placeholder="Paste the job description here..."></textarea>
+              </div>
+              <div id="interview-personalization-container" class="hidden">
+                  <label class="checkbox-label">
+                      <input type="checkbox" id="personalize-interview-checkbox" checked>
+                      Personalize questions based on my saved resume data
+                  </label>
+              </div>
+              <button id="start-interview-button"><i class="fas fa-play-circle"></i> Start Interview</button>
+          </div>
+          <div id="interview-main" class="hidden">
+              <div id="interview-chat-container"></div>
+              <div id="interview-loader" class="loader-container hidden"></div>
+              <form id="interview-chat-form">
+                  <textarea id="interview-chat-input" placeholder="Type your answer..."></textarea>
+                  <button type="submit" id="interview-send-button"><i class="fas fa-paper-plane"></i></button>
+              </form>
+              <div id="interview-controls" class="output-actions">
+                  <button id="end-interview-button" class="hidden"><i class="fas fa-stop-circle"></i> End Interview & Get Feedback</button>
+              </div>
+          </div>
+          <div id="interview-feedback-loader" class="loader-container hidden"></div>
+          <div id="interview-feedback-output" class="output-container"></div>
+        </div>
+        <!-- Settings -->
+        <div id="settings" class="tab-content">
+          <h2>Account Settings</h2>
+          <!-- Account Management components go here -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Auth Modals -->
+  <div id="auth-modal" class="modal-overlay">
+    <div class="auth-modal-content">
+        <button id="close-modal-btn" class="close-modal-btn">&times;</button>
+        <!-- Login View -->
+        <div id="login-view">
+            <h2>Welcome Back</h2>
+            <form id="login-form">
+                <div id="login-error" class="auth-error"></div>
+                <div class="input-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="cta-button">Login</button>
+            </form>
+            <p class="form-switcher">Don't have an account? <a href="#" id="show-register-link">Register</a></p>
+        </div>
+        <!-- Register View -->
+        <div id="register-view" class="hidden">
+            <h2>Create Account</h2>
+            <form id="register-form">
+                <div id="register-error" class="auth-error"></div>
+                <div class="input-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" required>
+                </div>
+                <div class="input-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" required>
+                </div>
+                <div class="input-group">
+                    <label for="register-confirm-password">Confirm Password</label>
+                    <input type="password" id="register-confirm-password" required>
+                </div>
+                <button type="submit" class="cta-button">Register</button>
+            </form>
+            <p class="form-switcher">Already have an account? <a href="#" id="show-login-link">Login</a></p>
+        </div>
+    </div>
+  </div>
+  <div id="welcome-modal" class="modal-overlay">
+      <!-- Welcome modal content can be added here -->
+  </div>
+
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
